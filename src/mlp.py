@@ -108,8 +108,25 @@ def backward(params, cache, y):
 
     Ne modifie ni cache ni params.
     """
-    raise NotImplementedError("backward")
 
+    probs = cache["A"][-1] # shape (n, K) - K is number of output neurons (number of classes)
+    n, K = probs.shape
+    Y = np.eye(K)[y] # one-hot encoding
+    delta = (probs - Y) / n
+
+    A, Z = cache["A"], cache["Z"]
+    grads = [None] * len(params)
+
+    for i in range(len(params) - 1, -1, -1):
+        W, b = params[i]
+        dW = A[i].T @ delta 
+        db = delta.sum(axis=0)
+        grads[i] = (dW, db)
+        if i > 0:
+            dA = delta @ W.T         # (n, n_in) = dL/dA[i]
+            delta = dA * (Z[i - 1] > 0)   # relu': 1 if Z>0 else 0
+
+    return grads
 
 def train(params, X, y, lr, epochs, batch_size, rng, X_val=None, y_val=None):
     """Entraînement par descente de gradient stochastique : à chaque époque,
@@ -123,9 +140,32 @@ def train(params, X, y, lr, epochs, batch_size, rng, X_val=None, y_val=None):
       history["train_loss"] : perte sur tout (X, y) à la fin de chaque époque
       history["val_loss"]   : idem sur (X_val, y_val) ; vide si X_val est None
     """
-    raise NotImplementedError("train")
+
+    params = [(W.copy(), b.copy()) for W, b in params]
+    history = {"train_loss": [], "val_loss": []}
+    n = X.shape[0]
+
+    for _ in range(epochs):
+        ordre = rng.permutation(n)
+        for start in range(0, n, batch_size):
+            idx = ordre[start:start + batch_size]
+            _, cache = forward(params, X[idx])
+            grads = backward(params, cache, y[idx])
+            params = [
+                (W - lr * dW, b - lr * db)
+                for (W, b), (dW, db) in zip(params, grads)
+            ]
+
+        probs, _ = forward(params, X)
+        history["train_loss"].append(cross_entropy(probs, y))
+        if X_val is not None:
+            probs_val, _ = forward(params, X_val)
+            history["val_loss"].append(cross_entropy(probs_val, y_val))
+
+    return params, history
 
 
 def predict(params, X):
     """Classe la plus probable pour chaque ligne de X. Tableau (n,) d'entiers."""
-    raise NotImplementedError("predict")
+    probs, _ = forward(params, X)
+    return np.argmax(probs, axis=1)
