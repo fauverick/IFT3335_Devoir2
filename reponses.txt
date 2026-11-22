@@ -24,36 +24,45 @@ Olivier, Larue, 20269986
 ----------------------------------------------------------------------------
 Question 1.1 (5 points) - Scénario S1 : filtre de pourriels SMS
 
-Modèle retenu : Naive Bayesian
+Modèle retenu : Naive Bayes
 
 Justification :
 
-Works with small datasets (only 300 examples): It needs relatively little training data to estimate parameters
-Strong on high-dimensional data (800 features): It handles many features well
-Fast training and prediction: the filter can be fastly retrained on user's phone each time users signal a message
+Fonctionne avec peu de données (seulement 300 exemples) : il a besoin de
+relativement peu d'exemples pour estimer ses paramètres.
+Solide en haute dimension (800 attributs) : il gère bien un grand nombre
+de caractéristiques.
+Entraînement et prédiction rapides : le filtre peut être réentraîné sur
+le téléphone à chaque fois que l'utilisateur signale un message.
 
-Limite:
+Limite :
 
-Words in a message are unlikely to be unconditionally independence
-Zero-frequency problem: If a category (word) never appears for a class during training, its probability drops to zero unless smoothing is used.
-
-
-
+Les mots d'un message ne sont probablement pas indépendants (même
+conditionnellement à la classe).
+Problème des fréquences nulles : si un mot n'apparaît jamais pour une
+classe pendant l'entraînement, sa probabilité tombe à zéro, sauf si l'on
+utilise un lissage.
 
 ----------------------------------------------------------------------------
 Question 1.2 (5 points) - Scénario S2 : demandes d'admission en garderie
 
-Modèle retenu : Decision Tree
+Modèle retenu : arbre de décision
 
 Justification et limite :
 
-Justification:
-High interpretability: Visual rules and paths make predictions easy to explain and inspect (decision needs to be explained to the families)
-Models feature interaction naturally (e.g la situation financière ne pesait pas de la même façon selon la santé et la structure familiale.)
+Justification :
+Forte interprétabilité : les règles et les chemins visuels rendent les
+prédictions faciles à expliquer (la décision doit être justifiée aux
+familles).
+Modélise naturellement les interactions entre attributs (p. ex. la
+situation financière ne pesait pas de la même façon selon la santé et la
+structure familiale).
 
-Limite:
-Overfitting: Deep or unconstrained trees can memorize training noise and generalize poorly.
-High variance / instability: Small changes or noise in the training data can produce a very different tree structure.
+Limite :
+Surapprentissage : un arbre trop profond ou non contraint peut mémoriser
+le bruit d'entraînement et mal généraliser.
+Forte variance / instabilité : un petit changement ou un peu de bruit
+dans les données peut produire un arbre très différent.
 
 ----------------------------------------------------------------------------
 Question 1.3 (5 points) - Scénario S3 : contrôle de qualité par capteurs
@@ -62,14 +71,16 @@ Modèle retenu : MLP
 
 Justification et limite :
 
-Justification:
-Complex non-linear data (the 6 sensors are highly corellated to one another and not conditionally independent)
-MLPs automatically learn feature representations from raw inputs without requiring manual feature engineering
-Good with large amount of training data (1800 examples)
+Justification :
+Données non linéaires complexes (les 6 capteurs sont fortement corrélés
+et ne sont pas conditionnellement indépendants).
+Les MLP apprennent automatiquement des représentations à partir des
+entrées brutes, sans ingénierie manuelle d'attributs.
+Convient à une grande quantité de données d'entraînement (1800 exemples).
 
-Limite:
-Prone to overfitting
-Lack of interpretability
+Limite :
+Risque de surapprentissage.
+Manque d'interprétabilité.
 
 ============================================================================
  PARTIE 3 - Analyse et interprétation (21 points)
@@ -91,7 +102,8 @@ exactitude en test          0.9709
 
 (b) Ce que le modèle a appris (3 points) :
 
-The model learn to flag a SMS as ham/spam based on the log-likelihood gaps on certain words listed below
+Le modèle apprend à classer un SMS en ham/spam à partir des écarts de
+log-vraisemblance de certains mots listés ci-dessous.
 
 en faveur de « ham » :
     me (+3.1), my (+2.9), i (+2.7), but (+2.4), how (+2.2), ok (+2.2), gt (+2.1), lt (+2.1), then (+2.0), up (+2.0), at (+1.9), got (+1.9)
@@ -101,79 +113,79 @@ en faveur de « spam » :
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
         spam : 0.8223 en test (647 exemples) vs ham 0.9942 (4127).
-        Global 0.9709 is pulled up by the ham majority (~87%).
+        L'exactitude globale 0.9709 est tirée vers le haut par la majorité
+        ham (~87 %).
+
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
-         Ni l'un ni l'autre. Train 0.9900 vs test 0.9709 is a small gap
-        (~1.9 points), validation is 0.9780, and test accuracy is high.
-        This is a sign that the model can generalize well
+        Ni l'un ni l'autre. L'écart entraînement 0.9900 vs test 0.9709 est
+        petit (~1,9 point), la validation est à 0.9780, et l'exactitude en
+        test est élevée. Le modèle généralise bien.
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
-        Only ~40 spam in 300 training SMS, so P(ham) is large and borderline
-        spam is labelled ham. 
+        Seulement ~40 pourriels parmi 300 SMS d'entraînement, donc P(ham)
+        est élevé et les spam ambigus sont étiquetés ham.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
-        Oui. With 300 examples and 800 sparse counts, test exactitude is
-        0.9709 and the model still exposes per-word scores.
+        Oui. Avec 300 exemples et 800 comptes creux, l'exactitude en test
+        est 0.9709 et le modèle fournit encore des scores par mot.
+
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
-        Non. The current model generalize well, doesn't require much training data and can be trained effectivley given the hardware constraint of running on users' devices.
-
-        An MLP would fit worse: hundreds of weights on 300 sparse
-        bags would overfit, would not name two triggering words, and would
-        be heavier to retrain on the phone.
-
+        Un MLP conviendrait moins bien : des centaines de poids sur 300
+        sacs de mots creux surapprendraient, ne nommeraient pas les deux
+        mots déclencheurs, et seraient plus lourds à réentraîner sur le
+        téléphone.
 
 
 ----------------------------------------------------------------------------
 Question 3.2 (7 points) - Scénario S2
 
 (a) Résultats - exactitude en entraînement, en validation et en test :
-"exactitude_train": 0.9951,
-"exactitude_val": 0.9849,
-"exactitude_test": 0.9911,
-"exactitude_par_classe_test": [
-1.0,
-0.9829,
-0.9914,
-0.9706
-]
+
+exactitude entraînement 0.9951, validation 0.9849, test 0.9911
+exactitude par classe en test : not_recom 1.0000, priority 0.9829,
+spec_prior 0.9914, very_recom 0.9706
 
 (b) Ce que le modèle a appris (3 points) :
 
-The first questions are plausible for this problem:
+Les premières questions sont plausibles pour ce problème :
     1. health=not_recom ?  → « la santé est-elle not_recom ? »
-       Yes → not_recom for all 2576 remaining cases (a hard medical veto).
+       Oui → not_recom pour les 2576 cas restants (veto médical strict).
     2. sinon has_nurs=very_crit ?  → « la garde actuelle est-elle very_crit ? »
     3. sinon has_nurs=critical ?  → « est-elle critical ? »
-       Poor current care, combined with parents/health, raises spec_prior vs priority.
+       Une garde actuelle médiocre, combinée aux parents/à la santé, fait
+       monter spec_prior par rapport à priority.
 
-These nested tests match the client: finance/parents do not weigh the same given health and family situation.
+Ces tests imbriqués correspondent au client : finance/parents ne pèsent
+pas de la même façon selon la santé et la situation familiale.
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
-    `very_recom` is the class with the lowest accuracy (0.9706). It's also the class with the least number of examples
+        very_recom a la plus faible exactitude (0.9706). C'est aussi la
+        classe avec le moins d'exemples.
 
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
-        Ni l'un ni l'autre. Train 0.9951 vs test 0.9911 is a ~0.4 point gap;
-        val is 0.9849. Test is already very high.
+        Ni l'un ni l'autre. Entraînement 0.9951 vs test 0.9911 : écart
+        d'environ 0,4 point ; validation 0.9849. Le test est déjà très élevé.
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
-        very_recom is rare (198 train / 68 test). A depth-12 tree (365 nodes)
-        is unstable on small leaves: a few majority votes change the label.
-        The first split health=not_recom already classifies not_recom
-        perfectly (1.0000); remaining errors sit in the finer branches.
+        very_recom est rare (198 en entraînement / 68 en test). Un arbre
+        de profondeur 12 (365 nœuds) est instable sur les petites feuilles :
+        quelques votes majoritaires changent l'étiquette. Le premier
+        partage health=not_recom classe déjà not_recom parfaitement
+        (1.0000) ; les erreurs restantes sont dans les branches plus fines.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
-        Oui. Test 0.9911, and the root is a readable rule
-        (health=not_recom => not_recom) that can be explained to a family.
+        Oui. Test 0.9911, et la racine est une règle lisible
+        (health=not_recom => not_recom) que l'on peut expliquer à une famille.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
-        Naive Bayes would fit worse: it treats attributes as independent,
-        but the client said finance does not weigh the same given health
-        and family structure.
-        An MLP might be able to output correct output class but would not allow the school
-        to explain their decisions to the family. 
+        Naive Bayes conviendrait moins bien : il traite les attributs comme
+        indépendants, alors que le client a dit que la finance ne pèse pas
+        de la même façon selon la santé et la structure familiale.
+        Un MLP pourrait classer correctement, mais ne permettrait pas à
+        l'établissement d'expliquer ses décisions aux familles.
 
 ----------------------------------------------------------------------------
 Question 3.3 (7 points) - Scénario S3
@@ -181,41 +193,44 @@ Question 3.3 (7 points) - Scénario S3
 (a) Résultats - exactitude en entraînement, en validation et en test :
 
 exactitude entraînement 0.9794, validation 0.9633, test 0.9617
-perte finale : train 0.0596, val 0.0974
-(hidden [64, 64], lr 0.03, 300 époques ; 1800 / 600 / 600)
+perte finale : entraînement 0.0596, validation 0.0974
+(couches cachées [64, 64], lr 0.03, 300 époques ; 1800 / 600 / 600)
 
 (b) Ce que le modèle a appris (3 points) :
 
-Both losses drop together until ~epoch 100, then flatten: the network has
-mostly finished learning.
-The PCA frontier is a spiral (a curved mix of several sensors matching what the client described)
+Les deux pertes diminuent ensemble jusqu'à environ l'époque 100, puis
+se stabilisent : le réseau a essentiellement fini d'apprendre.
+La frontière en ACP est une spirale (mélange courbe de plusieurs
+capteurs, comme le décrivait le client).
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
-        defaut_A : 0.9476 (191 ex.) vs conforme 0.9805 and defaut_B 0.9559.
-        Errors sit where the spiral arms touch.
+        defaut_A : 0.9476 (191 ex.) vs conforme 0.9805 et defaut_B 0.9559.
+        Les erreurs se situent là où les bras de la spirale se touchent.
 
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
-        Ni l'un ni l'autre (léger écart seulement). Train 0.9794 vs test
-        0.9617 (~1.8 points); val 0.9633. Test is high, not a collapse.
+        Ni l'un ni l'autre (léger écart seulement). Entraînement 0.9794 vs
+        test 0.9617 (~1,8 point) ; validation 0.9633. Le test reste élevé.
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
-        Classes overlap where the spiral arms meet, so some pieces look like
-        two defects at once and the MLP mixes them up (lowest score on
-        defaut_A). The network is also a black box: if two sensors fail, as
-        the client said they do, it still expects all 6 numbers and can
-        misclassify the piece.
+        Les classes se chevauchent là où les bras de la spirale se
+        rencontrent : certaines pièces ressemblent à deux défauts à la
+        fois et le MLP les mélange (score le plus bas sur defaut_A).
+        Le réseau est aussi une boîte noire : si deux capteurs tombent en
+        panne, comme l'a dit le client, il attend toujours les 6 valeurs
+        et peut mal classer la pièce.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
-        Oui. Test 0.9617 on 1800 examples, and the frontier is curved, not
-        axis-aligned, proving the MLP used sensor combinations as intended.
+        Oui. Test 0.9617 sur 1800 exemples, et la frontière est courbe,
+        pas alignée sur les axes, ce qui montre que le MLP a bien utilisé
+        des combinaisons de capteurs.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
-        A decision tree would fit worse: it only cuts one sensor at a time
-        and would need a staircase of splits to trace a spiral.
-        Naive Baye would also fit worse since it assumes independent sensors, which the client said are strongly
-        correlated.
-
-
+        Un arbre de décision conviendrait moins bien : il ne coupe qu'un
+        capteur à la fois et il faudrait un escalier de partages pour
+        suivre une spirale.
+        Naive Bayes conviendrait aussi moins bien, car il suppose des
+        capteurs indépendants, alors que le client a dit qu'ils sont
+        fortement corrélés.
 
