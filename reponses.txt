@@ -82,19 +82,41 @@ Question 3.1 (7 points) - Scénario S1
 
 (a) Résultats - exactitude en entraînement, en validation et en test :
 
+modèle : naive_bayes    hyperparamètres : {'alpha': 1.0}
+entraînement (300, 800), validation (500, 800), test (4774, 800)
+
+exactitude en entraînement  0.9900
+exactitude en validation    0.9780
+exactitude en test          0.9709
+
 (b) Ce que le modèle a appris (3 points) :
+
+The model learn to flag a SMS as ham/spam based on the log-likelihood gaps on certain words listed below
+
+en faveur de « ham » :
+    me (+3.1), my (+2.9), i (+2.7), but (+2.4), how (+2.2), ok (+2.2), gt (+2.1), lt (+2.1), then (+2.0), up (+2.0), at (+1.9), got (+1.9)
+en faveur de « spam » :
+    tone (+2.9), 16 (+2.9), nokia (+2.7), cs (+2.6), 150 (+2.4), urgent (+2.4), prize (+2.4), claim (+2.4), 150p (+2.4), mobile (+2.2), every (+2.2), www (+2.2)
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
-
+        spam : 0.8223 en test (647 exemples) vs ham 0.9942 (4127).
+        Global 0.9709 is pulled up by the ham majority (~87%).
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
+         Ni l'un ni l'autre. Train 0.9900 vs test 0.9709 is a small gap
+        (~1.9 points), validation is 0.9780, and test accuracy is high.
+        This is a sign that the model can generalize well
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
+        Only ~40 spam in 300 training SMS, so P(ham) is large and borderline
+        spam is labelled ham. 
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
-
+        Oui. With 300 examples and 800 sparse counts, test exactitude is
+        0.9709 and the model still exposes per-word scores.
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
+        Non. The current model generalize well, doesn't require much training data and can be trained effectivley given the hardware constraint of running on users' devices.
 
 
 
