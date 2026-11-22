@@ -118,28 +118,62 @@ en faveur de « spam » :
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
         Non. The current model generalize well, doesn't require much training data and can be trained effectivley given the hardware constraint of running on users' devices.
 
+        An MLP would fit worse: hundreds of weights on 300 sparse
+        bags would overfit, would not name two triggering words, and would
+        be heavier to retrain on the phone.
+
 
 
 ----------------------------------------------------------------------------
 Question 3.2 (7 points) - Scénario S2
 
 (a) Résultats - exactitude en entraînement, en validation et en test :
+"exactitude_train": 0.9951,
+"exactitude_val": 0.9849,
+"exactitude_test": 0.9911,
+"exactitude_par_classe_test": [
+1.0,
+0.9829,
+0.9914,
+0.9706
+]
 
 (b) Ce que le modèle a appris (3 points) :
 
+The first questions are plausible for this problem:
+    1. health=not_recom ?  → « la santé est-elle not_recom ? »
+       Yes → not_recom for all 2576 remaining cases (a hard medical veto).
+    2. sinon has_nurs=very_crit ?  → « la garde actuelle est-elle very_crit ? »
+    3. sinon has_nurs=critical ?  → « est-elle critical ? »
+       Poor current care, combined with parents/health, raises spec_prior vs priority.
+
+These nested tests match the client: finance/parents do not weigh the same given health and family situation.
+
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
+    `very_recom` is the class with the lowest accuracy (0.9706). It's also the class with the least number of examples
 
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
+        Ni l'un ni l'autre. Train 0.9951 vs test 0.9911 is a ~0.4 point gap;
+        val is 0.9849. Test is already very high.
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
+        very_recom is rare (198 train / 68 test). A depth-12 tree (365 nodes)
+        is unstable on small leaves: a few majority votes change the label.
+        The first split health=not_recom already classifies not_recom
+        perfectly (1.0000); remaining errors sit in the finer branches.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
+        Oui. Test 0.9911, and the root is a readable rule
+        (health=not_recom => not_recom) that can be explained to a family.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
-
-
+        Naive Bayes would fit worse: it treats attributes as independent,
+        but the client said finance does not weigh the same given health
+        and family structure.
+        An MLP might be able to output correct output class but would not allow the school
+        to explain their decisions to the family. 
 
 ----------------------------------------------------------------------------
 Question 3.3 (7 points) - Scénario S3
