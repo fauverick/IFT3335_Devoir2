@@ -32,8 +32,9 @@ def init_params(layer_sizes, rng):
 
 def relu(Z):
     """Activation des couches cachées : max(0, z) pour chaque élément de Z."""
-    raise NotImplementedError("relu")
+    # Z is of shape (n, h) where n: number of examples in a batch, h: number of neurons in this layer
 
+    return np.maximum(0, Z)
 
 def softmax(Z):
     """Activation de la sortie : chaque ligne de Z (n, K) devient des probabilités.
@@ -43,7 +44,10 @@ def softmax(Z):
     ATTENTION : le résultat doit rester juste pour des valeurs de l'ordre de
     1000, où np.exp déborde.
     """
-    raise NotImplementedError("softmax")
+
+    Z = Z - Z.max(axis=1, keepdims=True)  # max per row, shape (n, 1)
+    exp_Z = np.exp(Z)
+    return exp_Z / exp_Z.sum(axis=1, keepdims=True)
 
 
 def forward(params, X):
@@ -53,8 +57,30 @@ def forward(params, X):
       cache : {"A": [...], "Z": [...]}, réutilisé par backward.
           cache["A"][0] = X ;  cache["A"][i + 1] = sortie de la couche i
           cache["Z"][i] = Z de la couche i, avant activation
+
+    * params : liste de couples (W, b), un par couche.
+    W a la forme (n_entrees, n_sorties), b la forme (n_sorties,).
+
+    * Une couche calcule  Z = A @ W + b,  où A est la sortie de la couche
+    précédente (X pour la première). Chaque ligne est un exemple.
     """
-    raise NotImplementedError("forward")
+
+    #X: has shape (n, n_features); n is the number of examples in a btach
+    #Z[i]: shape of (n, n_out of layer i)
+
+    A = [X]
+    Z_list = []
+    L = len(params)
+
+    for i, (W, b) in enumerate(params):
+        Z = A[i] @ W + b
+        Z_list.append(Z)
+        if i == L - 1:
+            A.append(softmax(Z))
+        else:
+            A.append(relu(Z))
+    
+    return A[-1], {"A": A, "Z": Z_list}
 
 
 def cross_entropy(probs, y):
@@ -65,7 +91,12 @@ def cross_entropy(probs, y):
     y : vraie classe de chaque exemple, tableau (n,) d'entiers.
     Une probabilité inférieure à 1e-12 compte comme 1e-12 (jamais de log(0)).
     """
-    raise NotImplementedError("cross_entropy")
+
+    n = len(y)
+    p_true = probs[np.arange(n), y] 
+    p_true = np.clip(p_true, 1e-12, None)
+    perte = -np.mean(np.log(p_true))
+    return float(perte)
 
 
 def backward(params, cache, y):
