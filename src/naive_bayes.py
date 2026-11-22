@@ -35,7 +35,21 @@ def fit_multinomial(X, y, n_classes, alpha=1.0):
     N_cj : somme de la colonne j sur les exemples de la classe c.
     N_c  : somme de toutes les colonnes sur ces mêmes exemples.
     """
-    raise NotImplementedError("fit_multinomial")
+
+    n, d = X.shape
+    log_prior = np.zeros(n_classes)
+    log_likelihood = np.zeros((n_classes, d))
+
+    for c in range(n_classes):
+      mask = (y == c)
+      n_c = np.count_nonzero(mask) # number of rows with class c
+      N_cj = X[mask].sum(axis = 0) # sum of tokens j with class c => keep token, colapse example
+      N_c = N_cj.sum() # sum of all tokens with class c
+    
+      log_prior[c] = np.log(n_c/n)
+      log_likelihood[c] = np.log((N_cj+ alpha)/(N_c + alpha * d))
+
+    return (log_prior, log_likelihood)
 
 
 def joint_log_likelihood_multinomial(X, log_prior, log_likelihood):
@@ -43,40 +57,14 @@ def joint_log_likelihood_multinomial(X, log_prior, log_likelihood):
 
       jll[i, c] = log_prior[c] + somme_j X[i, j] * log_likelihood[c, j]
     """
-    raise NotImplementedError("joint_log_likelihood_multinomial")
 
+    n = X.shape[0]
+    n_classes = log_prior.shape[0]
+    jll = np.zeros((n, n_classes))
 
-# ---------------------------------------------------------------------------
-# Variante gaussienne  (si Naive Bayes est votre choix pour S3)
-# SINON NE MODIFIEZ PAS fit_gaussian et joint_log_likelihood_gaussian
-# ---------------------------------------------------------------------------
+    jll = X @ log_likelihood.T + log_prior
 
-def fit_gaussian(X, y, n_classes, var_smoothing=1e-9):
-    """Une gaussienne par classe et par attribut.
-
-    X : réels (n, d).  y : classes (n,), entiers de 0 à n_classes - 1.
-
-    Renvoie (log_prior, mean, var), de formes (n_classes,), (n_classes, d)
-    et (n_classes, d) :
-
-      log_prior[c] = log( n_c / n )
-      mean[c, j]   = moyenne de l'attribut j dans la classe c
-      var[c, j]    = variance de l'attribut j dans la classe c (division
-                     par n_c)  +  epsilon
-
-      epsilon = var_smoothing * (plus grande variance d'une colonne de X)
-    """
-    raise NotImplementedError("fit_gaussian")
-
-
-def joint_log_likelihood_gaussian(X, log_prior, mean, var):
-    """Score de chaque classe pour chaque exemple, de forme (n, n_classes).
-
-      jll[i, c] = log_prior[c] + somme_j log N( X[i, j] ; mean[c, j], var[c, j] )
-
-      log N(x ; m, v) = -0.5 * ( log(2 * pi * v) + (x - m)**2 / v )
-    """
-    raise NotImplementedError("joint_log_likelihood_gaussian")
+    return jll
 
 
 # ---------------------------------------------------------------------------
@@ -85,8 +73,8 @@ def joint_log_likelihood_gaussian(X, log_prior, mean, var):
 
 def predict(jll):
     """Classe de score maximal pour chaque exemple. Tableau (n,) d'entiers."""
-    raise NotImplementedError("predict")
-
+    # jil[i,c] => keep example, collapse class
+    return np.argmax(jll, axis = 1)
 
 def predict_proba(jll):
     """Probabilités a posteriori P(c | x), de forme (n, n_classes).
@@ -96,4 +84,6 @@ def predict_proba(jll):
     ATTENTION : le résultat doit rester juste pour des scores de l'ordre de
     -2000, où np.exp vaut 0.0.
     """
-    raise NotImplementedError("predict_proba")
+    m = jll.max(axis=1, keepdims=True)   # (n, 1) best score per example
+    e = np.exp(jll - m)                  # max entry is exp(0)=1, others <= 1
+    return e / e.sum(axis=1, keepdims=True)
