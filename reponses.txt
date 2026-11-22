@@ -180,19 +180,42 @@ Question 3.3 (7 points) - Scénario S3
 
 (a) Résultats - exactitude en entraînement, en validation et en test :
 
+exactitude entraînement 0.9794, validation 0.9633, test 0.9617
+perte finale : train 0.0596, val 0.0974
+(hidden [64, 64], lr 0.03, 300 époques ; 1800 / 600 / 600)
+
 (b) Ce que le modèle a appris (3 points) :
+
+Both losses drop together until ~epoch 100, then flatten: the network has
+mostly finished learning.
+The PCA frontier is a spiral (a curved mix of several sensors matching what the client described)
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
+        defaut_A : 0.9476 (191 ex.) vs conforme 0.9805 and defaut_B 0.9559.
+        Errors sit where the spiral arms touch.
 
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
+        Ni l'un ni l'autre (léger écart seulement). Train 0.9794 vs test
+        0.9617 (~1.8 points); val 0.9633. Test is high, not a collapse.
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
+        Classes overlap where the spiral arms meet, so some pieces look like
+        two defects at once and the MLP mixes them up (lowest score on
+        defaut_A). The network is also a black box: if two sensors fail, as
+        the client said they do, it still expects all 6 numbers and can
+        misclassify the piece.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
+        Oui. Test 0.9617 on 1800 examples, and the frontier is curved, not
+        axis-aligned, proving the MLP used sensor combinations as intended.
 
     - Un autre modèle aurait-il mieux ou moins bien convenu, et pourquoi :
+        A decision tree would fit worse: it only cuts one sensor at a time
+        and would need a staircase of splits to trace a spiral.
+        Naive Baye would also fit worse since it assumes independent sensors, which the client said are strongly
+        correlated.
 
 
 
