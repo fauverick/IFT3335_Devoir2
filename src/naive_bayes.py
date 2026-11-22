@@ -58,10 +58,6 @@ def joint_log_likelihood_multinomial(X, log_prior, log_likelihood):
       jll[i, c] = log_prior[c] + somme_j X[i, j] * log_likelihood[c, j]
     """
 
-    n = X.shape[0]
-    n_classes = log_prior.shape[0]
-    jll = np.zeros((n, n_classes))
-
     jll = X @ log_likelihood.T + log_prior
 
     return jll
