@@ -38,12 +38,12 @@ def entropy(y, n_classes):
     Une classe absente ne contribue pas ; l'entropie d'un tableau vide vaut 0.0.
     """
 
-    if y.size == 0:
-        return 0.0
+    if y.size == 0: return 0.0
+
     class_values = np.unique(y)
     e = 0
     for c in class_values:
-        p_c = np.count_nonzero(y == c)/y.shape[0]
+        p_c = np.count_nonzero(y == c) / y.shape[0]
         e -= p_c * np.log2(p_c)
     return float(e)
 
@@ -62,9 +62,9 @@ def information_gain(y, mask, n_classes):
     n_gauche = y_gauche.size
     n_droite = y_droite.size
     n = y.size
-    if (n == 0):
-        return 0.0
-    remainder = n_gauche/n * entropy(y_gauche, n_classes) + n_droite/n * entropy(y_droite, n_classes)
+    if (n == 0): return 0.0
+
+    remainder = n_gauche / n * entropy(y_gauche, n_classes) + n_droite / n * entropy(y_droite, n_classes)
     ig = entropy(y, n_classes) - remainder
 
     return float(ig)
@@ -93,6 +93,7 @@ def best_split(X, y, n_classes):
                 gain = float(ig)
                 threshold = float(t)
                 feature = j
+                
     if gain <= 1e-12:
         return (None, None, 0.0)
 

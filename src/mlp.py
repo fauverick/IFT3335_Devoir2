@@ -27,6 +27,7 @@ def init_params(layer_sizes, rng):
         W = rng.normal(0.0, np.sqrt(2.0 / n_in), size=(n_in, n_out))
         b = np.zeros(n_out)
         params.append((W, b))
+
     return params
 
 
@@ -122,6 +123,7 @@ def backward(params, cache, y):
         dW = A[i].T @ delta 
         db = delta.sum(axis=0)
         grads[i] = (dW, db)
+
         if i > 0:
             dA = delta @ W.T         # (n, n_in) = dL/dA[i]
             delta = dA * (Z[i - 1] > 0)   # relu': 1 if Z>0 else 0

@@ -29,7 +29,8 @@ Modèle retenu : Naive Bayes
 Justification :
 
 Fonctionne avec peu de données (seulement 300 exemples) : il a besoin de
-relativement peu d'exemples pour estimer ses paramètres.
+relativement peu d'exemples pour estimer ses paramètres, donc peu de paramètres 
+et peu de risque de surapprendre. Un MLP aurait des milliers de poids pour 300 exemples.
 Solide en haute dimension (800 attributs) : il gère bien un grand nombre
 de caractéristiques.
 Entraînement et prédiction rapides : le filtre peut être réentraîné sur
@@ -54,9 +55,9 @@ Justification :
 Forte interprétabilité : les règles et les chemins visuels rendent les
 prédictions faciles à expliquer (la décision doit être justifiée aux
 familles).
-Modélise naturellement les interactions entre attributs (p. ex. la
-situation financière ne pesait pas de la même façon selon la santé et la
-structure familiale).
+Modélise naturellement les interactions entre attributs (ex: chaque branche 
+choisit ses propres questions, donc la finance peut compter différemment selon 
+la santé. Si on prenait Naive Bayes, il additionnerait des effets indépendants).
 
 Limite :
 Surapprentissage : un arbre trop profond ou non contraint peut mémoriser
@@ -80,7 +81,7 @@ Convient à une grande quantité de données d'entraînement (1800 exemples).
 
 Limite :
 Risque de surapprentissage.
-Manque d'interprétabilité.
+Manque d'interprétabilité (boîte noire).
 
 ============================================================================
  PARTIE 3 - Analyse et interprétation (21 points)
@@ -106,9 +107,9 @@ Le modèle apprend à classer un SMS en ham/spam à partir des écarts de
 log-vraisemblance de certains mots listés ci-dessous.
 
 en faveur de « ham » :
-    me (+3.1), my (+2.9), i (+2.7), but (+2.4), how (+2.2), ok (+2.2), gt (+2.1), lt (+2.1), then (+2.0), up (+2.0), at (+1.9), got (+1.9)
+    me (+3.1), my (+2.9), i (+2.7), but (+2.4), how (+2.2), ok (+2.2), gt (+2.1), lt (+2.1), up (+2.0), then (+2.0), at (+1.9), its (+1.9)
 en faveur de « spam » :
-    tone (+2.9), 16 (+2.9), nokia (+2.7), cs (+2.6), 150 (+2.4), urgent (+2.4), prize (+2.4), claim (+2.4), 150p (+2.4), mobile (+2.2), every (+2.2), www (+2.2)
+    tone (+2.9), 16 (+2.9), nokia (+2.7), cs (+2.6), urgent (+2.4), prize (+2.4), 150 (+2.4), claim (+2.4), 150p (+2.4), mobile (+2.2), every (+2.2), landline (+2.2)
 
 (c) Erreurs (2 points)
     - Classe sur laquelle le modèle se trompe le plus :
@@ -143,8 +144,6 @@ Question 3.2 (7 points) - Scénario S2
 (a) Résultats - exactitude en entraînement, en validation et en test :
 
 exactitude entraînement 0.9951, validation 0.9849, test 0.9911
-exactitude par classe en test : not_recom 1.0000, priority 0.9829,
-spec_prior 0.9914, very_recom 0.9706
 
 (b) Ce que le modèle a appris (3 points) :
 
@@ -166,14 +165,12 @@ pas de la même façon selon la santé et la situation familiale.
 
     - Surapprentissage, sous-apprentissage ou ni l'un ni l'autre :
         Ni l'un ni l'autre. Entraînement 0.9951 vs test 0.9911 : écart
-        d'environ 0,4 point ; validation 0.9849. Le test est déjà très élevé.
+        d'environ 0,4 point ; validation 0.9849.
 
     - Hypothèse ou limite du modèle qui explique ces erreurs :
         very_recom est rare (198 en entraînement / 68 en test). Un arbre
         de profondeur 12 (365 nœuds) est instable sur les petites feuilles :
-        quelques votes majoritaires changent l'étiquette. Le premier
-        partage health=not_recom classe déjà not_recom parfaitement
-        (1.0000) ; les erreurs restantes sont dans les branches plus fines.
+        quelques votes majoritaires changent l'étiquette.
 
 (d) Retour sur votre choix (2 points)
     - Choix de la Partie 1 confirmé (oui ou non), chiffres à l'appui :
@@ -199,7 +196,7 @@ perte finale : entraînement 0.0596, validation 0.0974
 (b) Ce que le modèle a appris (3 points) :
 
 Les deux pertes diminuent ensemble jusqu'à environ l'époque 100, puis
-se stabilisent : le réseau a essentiellement fini d'apprendre.
+se stabilisent. Le réseau a essentiellement fini d'apprendre.
 La frontière en ACP est une spirale (mélange courbe de plusieurs
 capteurs, comme le décrivait le client).
 
@@ -217,7 +214,7 @@ capteurs, comme le décrivait le client).
         rencontrent : certaines pièces ressemblent à deux défauts à la
         fois et le MLP les mélange (score le plus bas sur defaut_A).
         Le réseau est aussi une boîte noire : si deux capteurs tombent en
-        panne, comme l'a dit le client, il attend toujours les 6 valeurs
+        panne, il attend toujours les 6 valeurs
         et peut mal classer la pièce.
 
 (d) Retour sur votre choix (2 points)
