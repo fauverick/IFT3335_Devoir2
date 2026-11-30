@@ -43,7 +43,7 @@ def fit_multinomial(X, y, n_classes, alpha=1.0):
     for c in range(n_classes):
       mask = (y == c)
       n_c = np.count_nonzero(mask) # number of rows with class c
-      N_cj = X[mask].sum(axis = 0) # sum of tokens j with class c => keep token, colapse example
+      N_cj = X[mask].sum(axis = 0) # sum of tokens j with class c => keep token, colapse example; shape (d,)
       N_c = N_cj.sum() # sum of all tokens with class c
     
       log_prior[c] = np.log(n_c/n)
@@ -58,7 +58,9 @@ def joint_log_likelihood_multinomial(X, log_prior, log_likelihood):
       jll[i, c] = log_prior[c] + somme_j X[i, j] * log_likelihood[c, j]
     """
 
-    jll = X @ log_likelihood.T + log_prior
+    # log_prior: (n_classes,)
+    # log_likelihood: (n_classes, d)
+    jll = X @ log_likelihood.T + log_prior # X: (n, d); log_like_lihood transposed: (d, n_classes)
 
     return jll
 
