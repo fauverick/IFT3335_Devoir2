@@ -31,6 +31,8 @@ def init_params(layer_sizes, rng):
     return params
 
 
+# Z is the pre-activation vector (the weighed sum)
+
 def relu(Z):
     """Activation des couches cachées : max(0, z) pour chaque élément de Z."""
     # Z is of shape (n, h) where n: number of examples in a batch, h: number of neurons in this layer
@@ -46,7 +48,9 @@ def softmax(Z):
     1000, où np.exp déborde.
     """
 
-    Z = Z - Z.max(axis=1, keepdims=True)  # max per row, shape (n, 1)
+    # Z: (n, h)
+
+    Z = Z - Z.max(axis=1, keepdims=True)  # collapse h, output: max activation per example, shape (n, 1)
     exp_Z = np.exp(Z)
     return exp_Z / exp_Z.sum(axis=1, keepdims=True)
 
@@ -66,7 +70,7 @@ def forward(params, X):
     précédente (X pour la première). Chaque ligne est un exemple.
     """
 
-    #X: has shape (n, n_features); n is the number of examples in a btach
+    #X: has shape (n, n_features); n is the number of examples in a batch
     #Z[i]: shape of (n, n_out of layer i)
 
     A = [X]
@@ -80,7 +84,8 @@ def forward(params, X):
             A.append(softmax(Z))
         else:
             A.append(relu(Z))
-    
+
+    # A is alist of (n, number_of_neuron_per_layer) arrays
     return A[-1], {"A": A, "Z": Z_list}
 
 
@@ -94,7 +99,11 @@ def cross_entropy(probs, y):
     """
 
     n = len(y)
-    p_true = probs[np.arange(n), y] 
+    # p_true = probs[np.arange(n), y]  
+    # probs of the true class, shape (n,)
+    p_true = []
+    for i in range(len(probs)):
+        p_true.append(probs[i][y[i]])
     p_true = np.clip(p_true, 1e-12, None)
     perte = -np.mean(np.log(p_true))
     return float(perte)
@@ -112,12 +121,13 @@ def backward(params, cache, y):
 
     probs = cache["A"][-1] # shape (n, K) - K is number of output neurons (number of classes)
     n, K = probs.shape
-    Y = np.eye(K)[y] # one-hot encoding
-    delta = (probs - Y) / n
+    Y = np.eye(K)[y] # one-hot encoding of y, shape (n, K)
+    delta = (probs - Y) / n # shape (n, K)
 
     A, Z = cache["A"], cache["Z"]
     grads = [None] * len(params)
 
+    # backward from last layer
     for i in range(len(params) - 1, -1, -1):
         W, b = params[i]
         dW = A[i].T @ delta 
@@ -149,6 +159,8 @@ def train(params, X, y, lr, epochs, batch_size, rng, X_val=None, y_val=None):
 
     for _ in range(epochs):
         ordre = rng.permutation(n)
+
+        # train & update param per batch
         for start in range(0, n, batch_size):
             idx = ordre[start:start + batch_size]
             _, cache = forward(params, X[idx])
@@ -158,8 +170,11 @@ def train(params, X, y, lr, epochs, batch_size, rng, X_val=None, y_val=None):
                 for (W, b), (dW, db) in zip(params, grads)
             ]
 
+        # final forward pass with entire dataset
         probs, _ = forward(params, X)
         history["train_loss"].append(cross_entropy(probs, y))
+
+        # evaluate on validation dataset
         if X_val is not None:
             probs_val, _ = forward(params, X_val)
             history["val_loss"].append(cross_entropy(probs_val, y_val))
